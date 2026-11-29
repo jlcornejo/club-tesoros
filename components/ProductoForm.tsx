@@ -14,19 +14,33 @@ const CATEGORIAS = [
 const inputClass =
   'w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-pink-400 focus:outline-none transition';
 
+export interface ProductoEditable {
+  _id: string;
+  nombre: string;
+  descripcion: string;
+  categoria: string;
+  precio: number;
+  imagen?: string;
+  vendido: boolean;
+}
+
 interface Props {
   feriaId: string;
-  onCreated: () => void;
+  /** Si se pasa, el formulario edita este producto en vez de crear uno nuevo. */
+  producto?: ProductoEditable;
+  onSaved: () => void;
   onCancel: () => void;
 }
 
-export default function ProductoForm({ feriaId, onCreated, onCancel }: Props) {
+export default function ProductoForm({ feriaId, producto, onSaved, onCancel }: Props) {
+  const editando = !!producto;
   const [form, setForm] = useState({
-    nombre: '',
-    descripcion: '',
-    categoria: 'juguete',
-    precio: '',
-    imagen: '',
+    nombre: producto?.nombre ?? '',
+    descripcion: producto?.descripcion ?? '',
+    categoria: producto?.categoria ?? 'juguete',
+    precio: producto ? String(producto.precio) : '',
+    imagen: producto?.imagen ?? '',
+    vendido: producto?.vendido ?? false,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -36,24 +50,23 @@ export default function ProductoForm({ feriaId, onCreated, onCancel }: Props) {
     setSaving(true);
     setError('');
     try {
-      const res = await fetch('/api/productos', {
-        method: 'POST',
+      const datos = { ...form, precio: Number(form.precio) };
+      const res = await fetch(editando ? `/api/productos/${producto._id}` : '/api/productos', {
+        method: editando ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          precio: Number(form.precio),
-          imagen: form.imagen || undefined,
-          feriaId,
-        }),
+        // Al editar se envía imagen '' para poder quitarla; al crear se omite.
+        body: JSON.stringify(
+          editando ? datos : { ...datos, imagen: form.imagen || undefined, feriaId }
+        ),
       });
       const data = await res.json();
       if (data.success) {
-        onCreated();
+        onSaved();
       } else {
-        setError(data.error || 'Error al crear el producto');
+        setError(data.error || 'Error al guardar el producto');
       }
     } catch {
-      setError('Error al crear el producto');
+      setError('Error al guardar el producto');
     } finally {
       setSaving(false);
     }
@@ -61,7 +74,9 @@ export default function ProductoForm({ feriaId, onCreated, onCancel }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="stumble-card p-6 mb-8 space-y-4">
-      <h3 className="text-2xl font-bold text-gray-800">Nuevo producto</h3>
+      <h3 className="text-2xl font-bold text-gray-800">
+        {editando ? 'Editar producto' : 'Nuevo producto'}
+      </h3>
       <input
         required
         placeholder="Nombre *"
@@ -101,10 +116,21 @@ export default function ProductoForm({ feriaId, onCreated, onCancel }: Props) {
         />
       </div>
       <ImageUploader value={form.imagen} onChange={(url) => setForm({ ...form, imagen: url })} />
+      {editando && (
+        <label className="flex items-center gap-2 text-gray-700 font-semibold">
+          <input
+            type="checkbox"
+            checked={form.vendido}
+            onChange={(e) => setForm({ ...form, vendido: e.target.checked })}
+            className="w-5 h-5"
+          />
+          Vendido
+        </label>
+      )}
       {error && <p className="text-red-600 text-sm">{error}</p>}
       <div className="flex gap-3">
         <button type="submit" disabled={saving} className="stumble-button">
-          {saving ? 'Guardando...' : 'Guardar producto'}
+          {saving ? 'Guardando...' : editando ? 'Guardar cambios' : 'Guardar producto'}
         </button>
         <button type="button" onClick={onCancel} className="px-4 py-2 text-gray-600 hover:underline">
           Cancelar

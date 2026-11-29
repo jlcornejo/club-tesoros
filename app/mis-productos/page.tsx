@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
+import ProductoForm from '@/components/ProductoForm';
 
 interface Producto {
   _id: string;
@@ -12,6 +13,7 @@ interface Producto {
   categoria: string;
   precio: number;
   imagen?: string;
+  feriaId: string;
   vendido: boolean;
 }
 
@@ -24,6 +26,11 @@ export default function MisProductosPage() {
   });
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editando, setEditando] = useState<Producto | null>(null);
+  const editar = (producto: Producto) => {
+    setEditando(producto);
+    setTimeout(() => document.getElementById('producto-form')?.scrollIntoView({ behavior: 'smooth' }), 0);
+  };
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -125,6 +132,20 @@ export default function MisProductosPage() {
           </motion.div>
         </div>
 
+        {editando && (
+          <div id="producto-form">
+            <ProductoForm
+              key={editando._id}
+              feriaId={editando.feriaId}
+              producto={editando}
+              onCancel={() => setEditando(null)}
+              onSaved={() => {
+                setEditando(null);
+                fetchMisProductos();
+              }}
+            />
+          </div>
+        )}
         {productos.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
@@ -187,6 +208,12 @@ export default function MisProductosPage() {
                     </span>
                   )}
                 </div>
+                <button
+                  onClick={() => editar(producto)}
+                  className="mt-3 w-full px-3 py-2 border-2 border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition"
+                >
+                  ✏️ Editar
+                </button>
               </motion.div>
             ))}
           </div>

@@ -74,25 +74,37 @@ export default function ImageUploader({ value, onChange }: Props) {
           className="w-full h-48 object-cover rounded-xl mb-3 border-2 border-gray-200"
         />
       )}
+      <label className="block text-gray-700 font-semibold mb-2">Imagen (opcional)</label>
       <input
         ref={inputRef}
         type="file"
         accept="image/*"
         disabled={uploading}
         onChange={(e) => handleFile(e.target.files?.[0])}
-        className="w-full text-sm text-gray-600"
+        className="hidden"
+        aria-label="Imagen del producto"
       />
-      {uploading && <p className="text-sm text-gray-500 mt-1">Subiendo y comprimiendo...</p>}
-      {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
-      {value && !uploading && (
+      <div className="flex items-center gap-4">
         <button
           type="button"
-          onClick={() => onChange('')}
-          className="text-sm text-red-600 hover:underline mt-1"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+          className="px-4 py-3 border-2 border-dashed border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition disabled:opacity-50"
         >
-          Quitar imagen
+          {uploading ? 'Subiendo...' : value ? '📷 Cambiar imagen' : '📷 Agregar imagen'}
         </button>
-      )}
+        {value && !uploading && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="text-sm text-red-600 hover:underline"
+          >
+            Quitar imagen
+          </button>
+        )}
+      </div>
+      {uploading && <p className="text-sm text-gray-500 mt-1">Subiendo y comprimiendo...</p>}
+      {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
     </div>
   );
 }

@@ -22,6 +22,8 @@ interface Producto {
   precio: number;
   imagen?: string;
   vendedor: string;
+  userId?: string;
+  feriaId: string;
   vendido: boolean;
 }
 
@@ -30,8 +32,17 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
   const [feria, setFeria] = useState<Feria | null>(null);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const [mostrarForm, setMostrarForm] = useState(false);
+  const [editando, setEditando] = useState<Producto | null>(null);
+  const puedeEditar = (producto: Producto) =>
+    !!session?.user && (producto.userId === session.user.id || session.user.role === 'admin');
+  const editar = (producto: Producto) => {
+    setMostrarForm(false);
+    setEditando(producto);
+    setTimeout(() => document.getElementById('producto-form')?.scrollIntoView({ behavior: 'smooth' }), 0);
+  };
+
 
   useEffect(() => {
     const loadData = async () => {
@@ -162,7 +173,13 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
               🎁 Productos ({productos.length})
             </h2>
             {status === 'authenticated' && !mostrarForm && (
-              <button onClick={() => setMostrarForm(true)} className="stumble-button">
+              <button
+                onClick={() => {
+                  setEditando(null);
+                  setMostrarForm(true);
+                }}
+                className="stumble-button"
+              >
                 ➕ Agregar producto
               </button>
             )}
@@ -172,15 +189,23 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
               </Link>
             )}
           </div>
-          {mostrarForm && (
-            <ProductoForm
-              feriaId={id}
-              onCancel={() => setMostrarForm(false)}
-              onCreated={() => {
-                setMostrarForm(false);
-                fetchProductos();
-              }}
-            />
+          {(mostrarForm || editando) && (
+            <div id="producto-form">
+              <ProductoForm
+                key={editando?._id ?? 'nuevo'}
+                feriaId={id}
+                producto={editando ?? undefined}
+                onCancel={() => {
+                  setMostrarForm(false);
+                  setEditando(null);
+                }}
+                onSaved={() => {
+                  setMostrarForm(false);
+                  setEditando(null);
+                  fetchProductos();
+                }}
+              />
+            </div>
           )}
 
           {productos.length === 0 ? (
@@ -235,6 +260,14 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
                   <p className="text-xs text-gray-500">
                     Vendedor: {producto.vendedor}
                   </p>
+                  {puedeEditar(producto) && (
+                    <button
+                      onClick={() => editar(producto)}
+                      className="mt-3 w-full px-3 py-2 border-2 border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition"
+                    >
+                      ✏️ Editar
+                    </button>
+                  )}
                 </motion.div>
               ))}
             </div>
