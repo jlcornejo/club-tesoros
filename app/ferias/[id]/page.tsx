@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import ProductoModal from '@/components/ProductoModal';
 import { useSession } from 'next-auth/react';
 import ProductoForm from '@/components/ProductoForm';
 
@@ -32,6 +33,7 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
   const [feria, setFeria] = useState<Feria | null>(null);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [seleccionado, setSeleccionado] = useState<Producto | null>(null);
   const { data: session, status } = useSession();
   const [mostrarForm, setMostrarForm] = useState(false);
   const [editando, setEditando] = useState<Producto | null>(null);
@@ -226,7 +228,17 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.3 + index * 0.05 }}
-                  className="stumble-card p-5"
+                  className="stumble-card p-5 cursor-pointer"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Ver ${producto.nombre}`}
+                  onClick={() => setSeleccionado(producto)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSeleccionado(producto);
+                    }
+                  }}
                 >
                   {producto.imagen ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -262,7 +274,10 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
                   </p>
                   {puedeEditar(producto) && (
                     <button
-                      onClick={() => editar(producto)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        editar(producto);
+                      }}
                       className="mt-3 w-full px-3 py-2 border-2 border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition"
                     >
                       ✏️ Editar
@@ -274,6 +289,9 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
           )}
         </motion.div>
       </div>
+      {seleccionado && (
+        <ProductoModal producto={seleccionado} onClose={() => setSeleccionado(null)} />
+      )}
     </div>
   );
 }

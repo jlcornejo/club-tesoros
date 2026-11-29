@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import ProductoModal from '@/components/ProductoModal';
 
 interface Producto {
   _id: string;
@@ -18,6 +19,7 @@ interface Producto {
 export default function ProductosPage() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [seleccionado, setSeleccionado] = useState<Producto | null>(null);
 
   useEffect(() => {
     fetchProductos();
@@ -86,7 +88,17 @@ export default function ProductosPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: index * 0.05 }}
-                className="stumble-card p-5"
+                className="stumble-card p-5 cursor-pointer"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Ver ${producto.nombre}`}
+                  onClick={() => setSeleccionado(producto)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSeleccionado(producto);
+                    }
+                  }}
               >
                 {producto.imagen ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -125,6 +137,9 @@ export default function ProductosPage() {
           </div>
         )}
       </div>
+      {seleccionado && (
+        <ProductoModal producto={seleccionado} onClose={() => setSeleccionado(null)} />
+      )}
     </div>
   );
 }
