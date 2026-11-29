@@ -3,6 +3,8 @@
 import { useState, useEffect, use } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import ProductoForm from '@/components/ProductoForm';
 
 interface Feria {
   _id: string;
@@ -18,6 +20,7 @@ interface Producto {
   descripcion: string;
   categoria: string;
   precio: number;
+  imagen?: string;
   vendedor: string;
   vendido: boolean;
 }
@@ -27,6 +30,8 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
   const [feria, setFeria] = useState<Feria | null>(null);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
+  const { status } = useSession();
+  const [mostrarForm, setMostrarForm] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
@@ -152,9 +157,31 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <h2 className="text-3xl font-bold text-white mb-6">
-            🎁 Productos ({productos.length})
-          </h2>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-3xl font-bold text-white">
+              🎁 Productos ({productos.length})
+            </h2>
+            {status === 'authenticated' && !mostrarForm && (
+              <button onClick={() => setMostrarForm(true)} className="stumble-button">
+                ➕ Agregar producto
+              </button>
+            )}
+            {status === 'unauthenticated' && (
+              <Link href="/login" className="stumble-button">
+                Inicia sesión para agregar productos
+              </Link>
+            )}
+          </div>
+          {mostrarForm && (
+            <ProductoForm
+              feriaId={id}
+              onCancel={() => setMostrarForm(false)}
+              onCreated={() => {
+                setMostrarForm(false);
+                fetchProductos();
+              }}
+            />
+          )}
 
           {productos.length === 0 ? (
             <div className="stumble-card p-12 text-center">
@@ -176,9 +203,19 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
                   transition={{ delay: 0.3 + index * 0.05 }}
                   className="stumble-card p-5"
                 >
+                  {producto.imagen ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={producto.imagen}
+                    alt={producto.nombre}
+                    loading="lazy"
+                    className="w-full h-40 object-cover rounded-xl mb-3"
+                  />
+                ) : (
                   <div className="text-5xl mb-3 text-center">
                     {getCategoriaEmoji(producto.categoria)}
                   </div>
+                )}
                   <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-1">
                     {producto.nombre}
                   </h3>

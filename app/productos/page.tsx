@@ -10,6 +10,7 @@ interface Producto {
   descripcion: string;
   categoria: string;
   precio: number;
+  imagen?: string;
   vendedor: string;
   vendido: boolean;
 }
@@ -87,9 +88,19 @@ export default function ProductosPage() {
                 transition={{ delay: index * 0.05 }}
                 className="stumble-card p-5"
               >
-                <div className="text-5xl mb-3 text-center">
-                  {getCategoriaEmoji(producto.categoria)}
-                </div>
+                {producto.imagen ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={producto.imagen}
+                    alt={producto.nombre}
+                    loading="lazy"
+                    className="w-full h-40 object-cover rounded-xl mb-3"
+                  />
+                ) : (
+                  <div className="text-5xl mb-3 text-center">
+                    {getCategoriaEmoji(producto.categoria)}
+                  </div>
+                )}
                 <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-1">
                   {producto.nombre}
                 </h3>
