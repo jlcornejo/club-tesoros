@@ -36,6 +36,7 @@ interface Props {
 /** Selecciona una imagen, la sube a /api/imagenes y devuelve la URL guardada. */
 export default function ImageUploader({ value, onChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
@@ -61,6 +62,7 @@ export default function ImageUploader({ value, onChange }: Props) {
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = '';
+      if (cameraRef.current) cameraRef.current.value = '';
     }
   };
 
@@ -82,16 +84,35 @@ export default function ImageUploader({ value, onChange }: Props) {
         disabled={uploading}
         onChange={(e) => handleFile(e.target.files?.[0])}
         className="hidden"
-        aria-label="Imagen del producto"
+        aria-label="Elegir imagen de la galería"
       />
-      <div className="flex items-center gap-4">
+      {/* capture abre la cámara directamente en celulares y tablets */}
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        disabled={uploading}
+        onChange={(e) => handleFile(e.target.files?.[0])}
+        className="hidden"
+        aria-label="Tomar foto con la cámara"
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => cameraRef.current?.click()}
+          className="px-4 py-3 border-2 border-dashed border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition disabled:opacity-50"
+        >
+          {uploading ? 'Subiendo...' : '📷 Tomar foto'}
+        </button>
         <button
           type="button"
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
           className="px-4 py-3 border-2 border-dashed border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition disabled:opacity-50"
         >
-          {uploading ? 'Subiendo...' : value ? '📷 Cambiar imagen' : '📷 Agregar imagen'}
+          {value ? '🖼️ Cambiar desde galería' : '🖼️ Elegir de galería'}
         </button>
         {value && !uploading && (
           <button
