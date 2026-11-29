@@ -1,9 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import ProductoModal from '@/components/ProductoModal';
+import CardSkeletons from '@/components/ui/Skeletons';
+import ProductoCard from '@/components/ProductoCard';
+import { Gift, Package } from 'lucide-react';
+import { IconBadge, PageTitle } from '@/components/ui/icons';
 
 interface Producto {
   _id: string;
@@ -39,17 +43,6 @@ export default function ProductosPage() {
     }
   };
 
-  const getCategoriaEmoji = (categoria: string) => {
-    const emojis: Record<string, string> = {
-      juguete: '🧸',
-      libro: '📚',
-      ropa: '👕',
-      electronico: '🎮',
-      otro: '🎁',
-    };
-    return emojis[categoria] || '🎁';
-  };
-
   return (
     <div className="min-h-screen p-8">
       <div className="max-w-7xl mx-auto">
@@ -61,18 +54,18 @@ export default function ProductosPage() {
           <Link href="/" className="text-white hover:underline mb-4 inline-block">
             ← Volver al inicio
           </Link>
-          <h1 className="stumble-title text-5xl mb-4">🎁 Productos</h1>
+          <PageTitle icon={Gift} tono="cyan">Productos</PageTitle>
         </motion.div>
 
         {loading ? (
-          <div className="text-center text-white text-xl">Cargando...</div>
+          <CardSkeletons />
         ) : productos.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="stumble-card p-12 text-center"
           >
-            <div className="text-6xl mb-4">📦</div>
+            <IconBadge icon={Package} tono="purple" size="xl" className="mb-4" />
             <h2 className="text-2xl font-bold text-gray-700 mb-2">
               No hay productos disponibles
             </h2>
@@ -83,63 +76,21 @@ export default function ProductosPage() {
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {productos.map((producto, index) => (
-              <motion.div
+              <ProductoCard
                 key={producto._id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.05 }}
-                className="stumble-card p-5 cursor-pointer"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Ver ${producto.nombre}`}
-                  onClick={() => setSeleccionado(producto)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSeleccionado(producto);
-                    }
-                  }}
-              >
-                {producto.imagen ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={producto.imagen}
-                    alt={producto.nombre}
-                    loading="lazy"
-                    className="w-full h-40 object-cover rounded-xl mb-3"
-                  />
-                ) : (
-                  <div className="text-5xl mb-3 text-center">
-                    {getCategoriaEmoji(producto.categoria)}
-                  </div>
-                )}
-                <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-1">
-                  {producto.nombre}
-                </h3>
-                <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                  {producto.descripcion}
-                </p>
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-2xl font-bold" style={{ color: 'var(--stumble-pink)' }}>
-                    ${producto.precio}
-                  </span>
-                  {producto.vendido && (
-                    <span className="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-semibold">
-                      Vendido
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-gray-500">
-                  Vendedor: {producto.vendedor}
-                </p>
-              </motion.div>
+                producto={producto}
+                index={index}
+                onOpen={() => setSeleccionado(producto)}
+              />
             ))}
           </div>
         )}
       </div>
-      {seleccionado && (
-        <ProductoModal producto={seleccionado} onClose={() => setSeleccionado(null)} />
-      )}
+      <AnimatePresence>
+        {seleccionado && (
+          <ProductoModal key={seleccionado._id} producto={seleccionado} onClose={() => setSeleccionado(null)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

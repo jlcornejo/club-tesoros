@@ -4,11 +4,11 @@ import { useState } from 'react';
 import ImageUploader from '@/components/ImageUploader';
 
 const CATEGORIAS = [
-  { value: 'juguete', label: '🧸 Juguete' },
-  { value: 'libro', label: '📚 Libro' },
-  { value: 'ropa', label: '👕 Ropa' },
-  { value: 'electronico', label: '🎮 Electrónico' },
-  { value: 'otro', label: '🎁 Otro' },
+  { value: 'juguete', label: 'Juguete' },
+  { value: 'libro', label: 'Libro' },
+  { value: 'ropa', label: 'Ropa' },
+  { value: 'electronico', label: 'Electrónico' },
+  { value: 'otro', label: 'Otro' },
 ];
 
 const inputClass =

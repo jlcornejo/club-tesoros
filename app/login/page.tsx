@@ -3,6 +3,8 @@
 import { signIn } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { Tent } from 'lucide-react';
+import { IconBadge } from '@/components/ui/icons';
 
 export default function LoginPage() {
   const handleGoogleSignIn = () => {
@@ -17,7 +19,7 @@ export default function LoginPage() {
         transition={{ duration: 0.5 }}
         className="stumble-card p-12 max-w-md w-full text-center"
       >
-        <div className="text-6xl mb-6">🎪</div>
+        <IconBadge icon={Tent} tono="pink" size="xl" className="mb-6 animate-float" />
         
         <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--stumble-pink)' }}>
           ¡Bienvenido!
@@ -29,7 +31,7 @@ export default function LoginPage() {
 
         <button
           onClick={handleGoogleSignIn}
-          className="w-full bg-white border-2 border-gray-300 rounded-xl py-3 px-6 flex items-center justify-center gap-3 hover:border-gray-400 hover:shadow-lg transition-all duration-300 mb-6"
+          className="w-full bg-white border-2 active:scale-[0.98] border-gray-300 rounded-xl py-3 px-6 flex items-center justify-center gap-3 hover:border-gray-400 hover:shadow-lg transition-all duration-300 mb-6"
         >
           <svg className="w-6 h-6" viewBox="0 0 24 24">
             <path
@@ -61,15 +63,6 @@ export default function LoginPage() {
         <Link href="/" className="text-sm text-gray-600 hover:underline">
           ← Volver al inicio
         </Link>
-
-        <div className="mt-8 p-4 bg-blue-50 rounded-xl text-left">
-          <p className="text-sm text-gray-700 mb-2">
-            <strong>💡 Primer usuario = Admin</strong>
-          </p>
-          <p className="text-xs text-gray-600">
-            El primer usuario que se registre será automáticamente administrador del sistema.
-          </p>
-        </div>
       </motion.div>
     </div>
   );

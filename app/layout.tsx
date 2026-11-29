@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
+import AnimatedBackground from "@/components/ui/AnimatedBackground";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function RootLayout({
     <html lang="es">
       <body className="antialiased">
         <Providers>
+          <AnimatedBackground />
           <Navbar />
           {children}
         </Providers>

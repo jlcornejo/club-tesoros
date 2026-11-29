@@ -3,6 +3,10 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import CardSkeletons from '@/components/ui/Skeletons';
+import SpotlightCard from '@/components/ui/SpotlightCard';
+import { FerrisWheel, Tent, CalendarDays } from 'lucide-react';
+import { IconBadge, PageTitle } from '@/components/ui/icons';
 
 interface Feria {
   _id: string;
@@ -58,7 +62,7 @@ export default function FeriasPage() {
           <Link href="/" className="text-white hover:underline mb-4 inline-block">
             ← Volver al inicio
           </Link>
-          <h1 className="stumble-title text-5xl mb-4">🎡 Ferias</h1>
+          <PageTitle icon={FerrisWheel}>Ferias</PageTitle>
           <Link href="/ferias/nueva">
             <button className="stumble-button">
               + Nueva Feria
@@ -67,14 +71,14 @@ export default function FeriasPage() {
         </motion.div>
 
         {loading ? (
-          <div className="text-center text-white text-xl">Cargando...</div>
+          <CardSkeletons count={6} />
         ) : ferias.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="stumble-card p-12 text-center"
           >
-            <div className="text-6xl mb-4">🎪</div>
+            <IconBadge icon={Tent} tono="pink" size="xl" className="mb-4" />
             <h2 className="text-2xl font-bold text-gray-700 mb-2">
               No hay ferias registradas
             </h2>
@@ -91,8 +95,8 @@ export default function FeriasPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Link href={`/ferias/${feria._id}`}>
-                  <div className="stumble-card p-6 cursor-pointer h-full">
+                <Link href={`/ferias/${feria._id}`} className="block h-full">
+                  <SpotlightCard whileHover={{ y: -6 }} className="p-6 cursor-pointer h-full hover:shadow-[0_18px_45px_rgba(255,107,157,0.35)]">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="text-xl font-bold text-gray-800">
                         {feria.nombre}
@@ -105,13 +109,13 @@ export default function FeriasPage() {
                       {feria.descripcion}
                     </p>
                     <p className="text-sm text-gray-500">
-                      📅 {new Date(feria.fecha).toLocaleDateString('es-ES', {
+                      <CalendarDays className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />{new Date(feria.fecha).toLocaleDateString('es-ES', {
                         year: 'numeric',
                         month: 'long',
                         day: 'numeric'
                       })}
                     </p>
-                  </div>
+                  </SpotlightCard>
                 </Link>
               </motion.div>
             ))}

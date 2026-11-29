@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Tent, Sparkles } from 'lucide-react';
+import { PageTitle } from '@/components/ui/icons';
 
 export default function NuevaFeriaPage() {
   const router = useRouter();
@@ -52,7 +54,7 @@ export default function NuevaFeriaPage() {
           <Link href="/ferias" className="text-white hover:underline mb-4 inline-block">
             ← Volver a ferias
           </Link>
-          <h1 className="stumble-title text-4xl">🎪 Nueva Feria</h1>
+          <PageTitle icon={Tent}>Nueva Feria</PageTitle>
         </motion.div>
 
         <motion.div
@@ -123,7 +125,7 @@ export default function NuevaFeriaPage() {
               disabled={loading}
               className="stumble-button w-full text-lg"
             >
-              {loading ? 'Creando...' : '✨ Crear Feria'}
+              {loading ? 'Creando...' : <><Sparkles className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Crear Feria</>}
             </button>
           </form>
         </motion.div>

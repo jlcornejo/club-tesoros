@@ -6,6 +6,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Settings, Users, Tent, Gift, Coins, FerrisWheel } from 'lucide-react';
+import { IconBadge, PageTitle } from '@/components/ui/icons';
 
 interface Stats {
   totalUsuarios: number;
@@ -104,7 +106,7 @@ export default function AdminPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="stumble-title text-5xl mb-4">⚙️ Panel de Administración</h1>
+          <PageTitle icon={Settings} tono="purple">Panel de Administración</PageTitle>
           <p className="text-white text-lg">
             Gestiona todo el sistema de Club Tesoros
           </p>
@@ -119,7 +121,7 @@ export default function AdminPage() {
               transition={{ delay: 0.1 }}
               className="stumble-card p-6"
             >
-              <div className="text-4xl mb-2">👥</div>
+              <IconBadge icon={Users} tono="pink" className="mb-3" />
               <div className="text-3xl font-bold" style={{ color: 'var(--stumble-pink)' }}>
                 {stats.totalUsuarios}
               </div>
@@ -132,7 +134,7 @@ export default function AdminPage() {
               transition={{ delay: 0.2 }}
               className="stumble-card p-6"
             >
-              <div className="text-4xl mb-2">🎪</div>
+              <IconBadge icon={Tent} tono="cyan" className="mb-3" />
               <div className="text-3xl font-bold" style={{ color: 'var(--stumble-cyan)' }}>
                 {stats.totalFerias}
               </div>
@@ -145,7 +147,7 @@ export default function AdminPage() {
               transition={{ delay: 0.3 }}
               className="stumble-card p-6"
             >
-              <div className="text-4xl mb-2">🎁</div>
+              <IconBadge icon={Gift} tono="yellow" className="mb-3" />
               <div className="text-3xl font-bold" style={{ color: 'var(--stumble-yellow)' }}>
                 {stats.totalProductos}
               </div>
@@ -158,7 +160,7 @@ export default function AdminPage() {
               transition={{ delay: 0.4 }}
               className="stumble-card p-6"
             >
-              <div className="text-4xl mb-2">💰</div>
+              <IconBadge icon={Coins} tono="green" className="mb-3" />
               <div className="text-3xl font-bold" style={{ color: 'var(--stumble-green)' }}>
                 ${stats.totalGanancias}
               </div>
@@ -177,7 +179,7 @@ export default function AdminPage() {
           <Link href="/ferias">
             <div className="stumble-card p-6 cursor-pointer">
               <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--stumble-pink)' }}>
-                🎡 Ver Todas las Ferias
+                <FerrisWheel className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Ver Todas las Ferias
               </h3>
               <p className="text-gray-600">
                 Gestiona todas las ferias del condominio
@@ -188,7 +190,7 @@ export default function AdminPage() {
           <Link href="/productos">
             <div className="stumble-card p-6 cursor-pointer">
               <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--stumble-cyan)' }}>
-                🎁 Ver Todos los Productos
+                <Gift className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Ver Todos los Productos
               </h3>
               <p className="text-gray-600">
                 Revisa todos los productos en venta
@@ -205,7 +207,7 @@ export default function AdminPage() {
           className="stumble-card p-8"
         >
           <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--stumble-yellow)' }}>
-            👥 Gestión de Usuarios
+            <Users className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Gestión de Usuarios
           </h2>
 
           <div className="space-y-4">

@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import ProductoModal from '@/components/ProductoModal';
+import ProductoCard from '@/components/ProductoCard';
 import { useSession } from 'next-auth/react';
 import ProductoForm from '@/components/ProductoForm';
+import { Gift, Package, CheckCircle2, Coins, Pencil } from 'lucide-react';
+import { IconBadge, PageTitle } from '@/components/ui/icons';
 
 interface Producto {
   _id: string;
@@ -54,17 +57,6 @@ export default function MisProductosPage() {
     }
   };
 
-  const getCategoriaEmoji = (categoria: string) => {
-    const emojis: Record<string, string> = {
-      juguete: '🧸',
-      libro: '📚',
-      ropa: '👕',
-      electronico: '🎮',
-      otro: '🎁',
-    };
-    return emojis[categoria] || '🎁';
-  };
-
   if (status === 'loading' || loading) {
     return (
       <div className="min-h-screen p-8 flex items-center justify-center">
@@ -86,7 +78,7 @@ export default function MisProductosPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="stumble-title text-5xl mb-4">🎁 Mis Productos</h1>
+          <PageTitle icon={Gift} tono="yellow">Mis Productos</PageTitle>
           <p className="text-white text-lg mb-6">
             Gestiona tus productos en venta
           </p>
@@ -100,7 +92,7 @@ export default function MisProductosPage() {
             transition={{ delay: 0.1 }}
             className="stumble-card p-6"
           >
-            <div className="text-4xl mb-2">📦</div>
+            <IconBadge icon={Package} tono="cyan" className="mb-3" />
             <div className="text-3xl font-bold" style={{ color: 'var(--stumble-cyan)' }}>
               {productos.length}
             </div>
@@ -113,7 +105,7 @@ export default function MisProductosPage() {
             transition={{ delay: 0.2 }}
             className="stumble-card p-6"
           >
-            <div className="text-4xl mb-2">✅</div>
+            <IconBadge icon={CheckCircle2} tono="green" className="mb-3" />
             <div className="text-3xl font-bold" style={{ color: 'var(--stumble-green)' }}>
               {productosVendidos}
             </div>
@@ -126,7 +118,7 @@ export default function MisProductosPage() {
             transition={{ delay: 0.3 }}
             className="stumble-card p-6"
           >
-            <div className="text-4xl mb-2">💰</div>
+            <IconBadge icon={Coins} tono="yellow" className="mb-3" />
             <div className="text-3xl font-bold" style={{ color: 'var(--stumble-yellow)' }}>
               ${totalGanancias}
             </div>
@@ -154,7 +146,7 @@ export default function MisProductosPage() {
             animate={{ opacity: 1 }}
             className="stumble-card p-12 text-center"
           >
-            <div className="text-6xl mb-4">📦</div>
+            <IconBadge icon={Package} tono="purple" size="xl" className="mb-4" />
             <h2 className="text-2xl font-bold text-gray-700 mb-2">
               No tienes productos aún
             </h2>
@@ -170,73 +162,32 @@ export default function MisProductosPage() {
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {productos.map((producto, index) => (
-              <motion.div
+              <ProductoCard
                 key={producto._id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.05 }}
-                className="stumble-card p-5 cursor-pointer"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Ver ${producto.nombre}`}
-                  onClick={() => setSeleccionado(producto)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSeleccionado(producto);
-                    }
-                  }}
+                producto={producto}
+                index={index}
+                mostrarDisponible
+                onOpen={() => setSeleccionado(producto)}
               >
-                {producto.imagen ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={producto.imagen}
-                    alt={producto.nombre}
-                    loading="lazy"
-                    className="w-full h-40 object-cover rounded-xl mb-3"
-                  />
-                ) : (
-                  <div className="text-5xl mb-3 text-center">
-                    {getCategoriaEmoji(producto.categoria)}
-                  </div>
-                )}
-                <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-1">
-                  {producto.nombre}
-                </h3>
-                <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                  {producto.descripcion}
-                </p>
-                <div className="flex justify-between items-center">
-                  <span className="text-2xl font-bold" style={{ color: 'var(--stumble-pink)' }}>
-                    ${producto.precio}
-                  </span>
-                  {producto.vendido ? (
-                    <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-semibold">
-                      Vendido
-                    </span>
-                  ) : (
-                    <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-semibold">
-                      Disponible
-                    </span>
-                  )}
-                </div>
                 <button
                   onClick={(e) => {
-                        e.stopPropagation();
-                        editar(producto);
-                      }}
+                    e.stopPropagation();
+                    editar(producto);
+                  }}
                   className="mt-3 w-full px-3 py-2 border-2 border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition"
                 >
-                  ✏️ Editar
+                  <Pencil className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Editar
                 </button>
-              </motion.div>
+              </ProductoCard>
             ))}
           </div>
         )}
       </div>
-      {seleccionado && (
-        <ProductoModal producto={seleccionado} onClose={() => setSeleccionado(null)} />
-      )}
+      <AnimatePresence>
+        {seleccionado && (
+          <ProductoModal key={seleccionado._id} producto={seleccionado} onClose={() => setSeleccionado(null)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

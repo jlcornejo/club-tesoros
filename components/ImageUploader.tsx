@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { Camera, Image as ImageIcon } from 'lucide-react';
 
 const MAX_BYTES = 10 * 1024 * 1024; // debe coincidir con MAX_UPLOAD_BYTES del servidor
 const MAX_SIDE = 2048; // px; el servidor luego reduce a 1280
@@ -104,7 +105,7 @@ export default function ImageUploader({ value, onChange }: Props) {
           onClick={() => cameraRef.current?.click()}
           className="px-4 py-3 border-2 border-dashed border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition disabled:opacity-50"
         >
-          {uploading ? 'Subiendo...' : '📷 Tomar foto'}
+          {uploading ? 'Subiendo...' : <><Camera className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Tomar foto</>}
         </button>
         <button
           type="button"
@@ -112,7 +113,7 @@ export default function ImageUploader({ value, onChange }: Props) {
           onClick={() => inputRef.current?.click()}
           className="px-4 py-3 border-2 border-dashed border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition disabled:opacity-50"
         >
-          {value ? '🖼️ Cambiar desde galería' : '🖼️ Elegir de galería'}
+          {value ? <><ImageIcon className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Cambiar desde galería</> : <><ImageIcon className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Elegir de galería</>}
         </button>
         {value && !uploading && (
           <button
