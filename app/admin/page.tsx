@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface Stats {
   totalUsuarios: number;
@@ -215,9 +216,12 @@ export default function AdminPage() {
               >
                 <div className="flex items-center space-x-4">
                   {user.image && (
-                    <img
+                    <Image
                       src={user.image}
                       alt={user.name}
+                      width={48}
+                      height={48}
+                      unoptimized
                       className="w-12 h-12 rounded-full"
                     />
                   )}

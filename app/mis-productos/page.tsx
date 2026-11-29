@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 
 interface Producto {
   _id: string;
@@ -16,13 +15,12 @@ interface Producto {
 }
 
 export default function MisProductosPage() {
-  const { data: session, status } = useSession({
+  const { status } = useSession({
     required: true,
     onUnauthenticated() {
       window.location.href = '/login';
     },
   });
-  const router = useRouter();
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -66,7 +64,6 @@ export default function MisProductosPage() {
   }
 
   const productosVendidos = productos.filter(p => p.vendido).length;
-  const productosDisponibles = productos.filter(p => !p.vendido).length;
   const totalGanancias = productos
     .filter(p => p.vendido)
     .reduce((sum, p) => sum + p.precio, 0);

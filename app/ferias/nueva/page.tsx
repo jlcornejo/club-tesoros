@@ -109,7 +109,7 @@ export default function NuevaFeriaPage() {
               </label>
               <select
                 value={formData.estado}
-                onChange={(e) => setFormData({ ...formData, estado: e.target.value as any })}
+                onChange={(e) => setFormData({ ...formData, estado: e.target.value as 'planificada' | 'activa' | 'finalizada' })}
                 className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-pink-400 focus:outline-none transition"
               >
                 <option value="planificada">Planificada</option>

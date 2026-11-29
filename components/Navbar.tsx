@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useSession, signOut } from 'next-auth/react';
 import { useState } from 'react';
@@ -45,9 +46,12 @@ export default function Navbar() {
                   className="flex items-center space-x-2 hover:bg-white/20 px-3 py-2 rounded-lg transition"
                 >
                   {session.user.image && (
-                    <img
+                    <Image
                       src={session.user.image}
                       alt={session.user.name || 'Usuario'}
+                      width={32}
+                      height={32}
+                      unoptimized
                       className="w-8 h-8 rounded-full border-2 border-white"
                     />
                   )}

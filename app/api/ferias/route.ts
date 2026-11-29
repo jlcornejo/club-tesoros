@@ -2,58 +2,49 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Feria from '@/models/Feria';
 import { auth } from '@/auth';
+import { handleApiError, jsonError, pick } from '@/lib/api-utils';
+
+const CAMPOS_PERMITIDOS = ['nombre', 'fecha', 'descripcion', 'estado', 'imagen'] as const;
 
 export async function GET(request: NextRequest) {
   try {
     await dbConnect();
     const session = await auth();
-    const searchParams = request.nextUrl.searchParams;
-    const misFerias = searchParams.get('misFerias');
-    
-    let query = {};
-    
-    // Si se solicita "mis ferias", filtrar por userId
-    if (misFerias === 'true' && session?.user?.id) {
-      query = { userId: session.user.id };
+
+    const misFerias = request.nextUrl.searchParams.get('misFerias') === 'true';
+
+    // "mis ferias" requiere sesión; antes devolvía todas si no la había
+    if (misFerias && !session?.user?.id) {
+      return jsonError('No autenticado', 401);
     }
-    
-    const ferias = await Feria.find(query).sort({ fecha: -1 });
+
+    const query = misFerias ? { userId: session!.user.id } : {};
+    const ferias = await Feria.find(query).sort({ fecha: -1 }).limit(500);
+
     return NextResponse.json({ success: true, data: ferias });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al obtener las ferias' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al obtener las ferias');
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    await dbConnect();
     const session = await auth();
-    
     if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'No autenticado' },
-        { status: 401 }
-      );
+      return jsonError('No autenticado', 401);
     }
-    
+
+    await dbConnect();
     const body = await request.json();
-    
-    // Asociar la feria con el usuario
-    const feriaData = {
-      ...body,
+
+    const feria = await Feria.create({
+      ...pick(body, CAMPOS_PERMITIDOS),
       userId: session.user.id,
       createdBy: session.user.name,
-    };
-    
-    const feria = await Feria.create(feriaData);
+    });
+
     return NextResponse.json({ success: true, data: feria }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al crear la feria' },
-      { status: 400 }
-    );
+    return handleApiError(error, 'Error al crear la feria');
   }
 }

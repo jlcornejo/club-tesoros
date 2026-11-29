@@ -1,65 +1,75 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { FilterQuery } from 'mongoose';
 import dbConnect from '@/lib/mongodb';
-import Producto from '@/models/Producto';
+import Producto, { type IProducto } from '@/models/Producto';
+import Feria from '@/models/Feria';
 import { auth } from '@/auth';
+import { handleApiError, isValidId, jsonError, pick } from '@/lib/api-utils';
+
+const CAMPOS_PERMITIDOS = [
+  'nombre',
+  'descripcion',
+  'categoria',
+  'precio',
+  'imagen',
+  'feriaId',
+  'vendido',
+] as const;
 
 export async function GET(request: NextRequest) {
   try {
     await dbConnect();
     const searchParams = request.nextUrl.searchParams;
     const feriaId = searchParams.get('feriaId');
-    const misProductos = searchParams.get('misProductos');
+    const misProductos = searchParams.get('misProductos') === 'true';
     const session = await auth();
-    
-    let query: any = {};
-    
+
+    if (misProductos && !session?.user?.id) {
+      return jsonError('No autenticado', 401);
+    }
+
+    const query: FilterQuery<IProducto> = {};
     if (feriaId) {
+      if (!isValidId(feriaId)) return jsonError('feriaId inválido', 400);
       query.feriaId = feriaId;
     }
-    
-    // Si se solicita "mis productos", filtrar por userId
-    if (misProductos === 'true' && session?.user?.id) {
-      query.userId = session.user.id;
+    if (misProductos) {
+      query.userId = session!.user.id;
     }
-    
-    const productos = await Producto.find(query).sort({ createdAt: -1 });
-    
+
+    const productos = await Producto.find(query).sort({ createdAt: -1 }).limit(500);
     return NextResponse.json({ success: true, data: productos });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al obtener los productos' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al obtener los productos');
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    await dbConnect();
     const session = await auth();
-    
     if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'No autenticado' },
-        { status: 401 }
-      );
+      return jsonError('No autenticado', 401);
     }
-    
-    const body = await request.json();
-    
-    // Asociar el producto con el usuario
-    const productoData = {
+
+    await dbConnect();
+    const body = pick(await request.json(), CAMPOS_PERMITIDOS);
+
+    // La feria debe existir
+    if (typeof body.feriaId !== 'string' || !isValidId(body.feriaId)) {
+      return jsonError('El ID de la feria es requerido y debe ser válido', 400);
+    }
+    if (!(await Feria.exists({ _id: body.feriaId }))) {
+      return jsonError('La feria indicada no existe', 400);
+    }
+
+    const producto = await Producto.create({
       ...body,
       userId: session.user.id,
       vendedor: session.user.name,
-    };
-    
-    const producto = await Producto.create(productoData);
+    });
+
     return NextResponse.json({ success: true, data: producto }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al crear el producto' },
-      { status: 400 }
-    );
+    return handleApiError(error, 'Error al crear el producto');
   }
 }

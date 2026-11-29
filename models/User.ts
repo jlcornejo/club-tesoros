@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export interface IUser {
   _id?: string;
@@ -48,8 +48,6 @@ const UserSchema = new Schema<IUser>(
   }
 );
 
-// Índices para mejorar performance
-UserSchema.index({ email: 1 });
-UserSchema.index({ googleId: 1 });
+// email y googleId ya tienen índice único en el schema (unique: true)
 
 export default models.User || model<IUser>('User', UserSchema);

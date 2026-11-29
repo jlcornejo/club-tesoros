@@ -1,121 +1,94 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Producto from '@/models/Producto';
+import Feria from '@/models/Feria';
 import { auth } from '@/auth';
+import { handleApiError, isValidId, jsonError, pick } from '@/lib/api-utils';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+const CAMPOS_PERMITIDOS = [
+  'nombre',
+  'descripcion',
+  'categoria',
+  'precio',
+  'imagen',
+  'feriaId',
+  'vendido',
+] as const;
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    await dbConnect();
     const { id } = await params;
+    if (!isValidId(id)) return jsonError('Producto no encontrado', 404);
+
+    await dbConnect();
     const producto = await Producto.findById(id);
-    
-    if (!producto) {
-      return NextResponse.json(
-        { success: false, error: 'Producto no encontrado' },
-        { status: 404 }
-      );
-    }
-    
+    if (!producto) return jsonError('Producto no encontrado', 404);
+
     return NextResponse.json({ success: true, data: producto });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al obtener el producto' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al obtener el producto');
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: Params) {
   try {
-    await dbConnect();
     const session = await auth();
-    
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'No autenticado' },
-        { status: 401 }
-      );
-    }
-    
+    if (!session?.user) return jsonError('No autenticado', 401);
+
     const { id } = await params;
+    if (!isValidId(id)) return jsonError('Producto no encontrado', 404);
+
+    await dbConnect();
     const producto = await Producto.findById(id);
-    
-    if (!producto) {
-      return NextResponse.json(
-        { success: false, error: 'Producto no encontrado' },
-        { status: 404 }
-      );
-    }
-    
-    // Verificar que el usuario sea el dueño o sea admin
+    if (!producto) return jsonError('Producto no encontrado', 404);
+
     if (producto.userId !== session.user.id && session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'No tienes permiso para editar este producto' },
-        { status: 403 }
-      );
+      return jsonError('No tienes permiso para editar este producto', 403);
     }
-    
-    const body = await request.json();
+
+    const body = pick(await request.json(), CAMPOS_PERMITIDOS);
+
+    if (body.feriaId !== undefined) {
+      if (typeof body.feriaId !== 'string' || !isValidId(body.feriaId)) {
+        return jsonError('feriaId inválido', 400);
+      }
+      if (!(await Feria.exists({ _id: body.feriaId }))) {
+        return jsonError('La feria indicada no existe', 400);
+      }
+    }
+
     const productoActualizado = await Producto.findByIdAndUpdate(id, body, {
       new: true,
       runValidators: true,
     });
-    
+
     return NextResponse.json({ success: true, data: productoActualizado });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al actualizar el producto' },
-      { status: 400 }
-    );
+    return handleApiError(error, 'Error al actualizar el producto');
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    await dbConnect();
     const session = await auth();
-    
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'No autenticado' },
-        { status: 401 }
-      );
-    }
-    
+    if (!session?.user) return jsonError('No autenticado', 401);
+
     const { id } = await params;
+    if (!isValidId(id)) return jsonError('Producto no encontrado', 404);
+
+    await dbConnect();
     const producto = await Producto.findById(id);
-    
-    if (!producto) {
-      return NextResponse.json(
-        { success: false, error: 'Producto no encontrado' },
-        { status: 404 }
-      );
-    }
-    
-    // Verificar que el usuario sea el dueño o sea admin
+    if (!producto) return jsonError('Producto no encontrado', 404);
+
     if (producto.userId !== session.user.id && session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'No tienes permiso para eliminar este producto' },
-        { status: 403 }
-      );
+      return jsonError('No tienes permiso para eliminar este producto', 403);
     }
-    
+
     await Producto.findByIdAndDelete(id);
-    
     return NextResponse.json({ success: true, data: {} });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al eliminar el producto' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al eliminar el producto');
   }
 }

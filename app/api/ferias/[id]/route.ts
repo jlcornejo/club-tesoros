@@ -1,121 +1,81 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Feria from '@/models/Feria';
+import Producto from '@/models/Producto';
 import { auth } from '@/auth';
+import { handleApiError, isValidId, jsonError, pick } from '@/lib/api-utils';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+const CAMPOS_PERMITIDOS = ['nombre', 'fecha', 'descripcion', 'estado', 'imagen'] as const;
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    await dbConnect();
     const { id } = await params;
+    if (!isValidId(id)) return jsonError('Feria no encontrada', 404);
+
+    await dbConnect();
     const feria = await Feria.findById(id);
-    
-    if (!feria) {
-      return NextResponse.json(
-        { success: false, error: 'Feria no encontrada' },
-        { status: 404 }
-      );
-    }
-    
+    if (!feria) return jsonError('Feria no encontrada', 404);
+
     return NextResponse.json({ success: true, data: feria });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al obtener la feria' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al obtener la feria');
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: Params) {
   try {
-    await dbConnect();
     const session = await auth();
-    
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'No autenticado' },
-        { status: 401 }
-      );
-    }
-    
+    if (!session?.user) return jsonError('No autenticado', 401);
+
     const { id } = await params;
+    if (!isValidId(id)) return jsonError('Feria no encontrada', 404);
+
+    await dbConnect();
     const feria = await Feria.findById(id);
-    
-    if (!feria) {
-      return NextResponse.json(
-        { success: false, error: 'Feria no encontrada' },
-        { status: 404 }
-      );
-    }
-    
-    // Verificar que el usuario sea el dueño o sea admin
+    if (!feria) return jsonError('Feria no encontrada', 404);
+
+    // Solo el dueño o un admin
     if (feria.userId !== session.user.id && session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'No tienes permiso para editar esta feria' },
-        { status: 403 }
-      );
+      return jsonError('No tienes permiso para editar esta feria', 403);
     }
-    
+
     const body = await request.json();
-    const feriaActualizada = await Feria.findByIdAndUpdate(id, body, {
-      new: true,
-      runValidators: true,
-    });
-    
+    const feriaActualizada = await Feria.findByIdAndUpdate(
+      id,
+      pick(body, CAMPOS_PERMITIDOS),
+      { new: true, runValidators: true }
+    );
+
     return NextResponse.json({ success: true, data: feriaActualizada });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al actualizar la feria' },
-      { status: 400 }
-    );
+    return handleApiError(error, 'Error al actualizar la feria');
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    await dbConnect();
     const session = await auth();
-    
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'No autenticado' },
-        { status: 401 }
-      );
-    }
-    
+    if (!session?.user) return jsonError('No autenticado', 401);
+
     const { id } = await params;
+    if (!isValidId(id)) return jsonError('Feria no encontrada', 404);
+
+    await dbConnect();
     const feria = await Feria.findById(id);
-    
-    if (!feria) {
-      return NextResponse.json(
-        { success: false, error: 'Feria no encontrada' },
-        { status: 404 }
-      );
-    }
-    
-    // Verificar que el usuario sea el dueño o sea admin
+    if (!feria) return jsonError('Feria no encontrada', 404);
+
     if (feria.userId !== session.user.id && session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'No tienes permiso para eliminar esta feria' },
-        { status: 403 }
-      );
+      return jsonError('No tienes permiso para eliminar esta feria', 403);
     }
-    
+
     await Feria.findByIdAndDelete(id);
-    
+    // Evita productos huérfanos
+    await Producto.deleteMany({ feriaId: id });
+
     return NextResponse.json({ success: true, data: {} });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al eliminar la feria' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al eliminar la feria');
   }
 }

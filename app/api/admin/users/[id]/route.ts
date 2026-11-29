@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import { auth } from '@/auth';
 import User from '@/models/User';
+import { handleApiError, isValidId, jsonError } from '@/lib/api-utils';
+
+const ROLES = ['admin', 'user'];
 
 export async function PATCH(
   request: NextRequest,
@@ -9,44 +12,33 @@ export async function PATCH(
 ) {
   try {
     const session = await auth();
-    
-    if (!session?.user || session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'No autorizado' },
-        { status: 403 }
-      );
-    }
-    
-    await dbConnect();
+    if (!session?.user) return jsonError('No autenticado', 401);
+    if (session.user.role !== 'admin') return jsonError('No autorizado', 403);
+
     const { id } = await params;
-    const body = await request.json();
-    
+    if (!isValidId(id)) return jsonError('Usuario no encontrado', 404);
+
     // No permitir que un admin cambie su propio rol
     if (id === session.user.id) {
-      return NextResponse.json(
-        { success: false, error: 'No puedes cambiar tu propio rol' },
-        { status: 400 }
-      );
+      return jsonError('No puedes cambiar tu propio rol', 400);
     }
-    
+
+    const body = await request.json();
+    if (!body || typeof body.role !== 'string' || !ROLES.includes(body.role)) {
+      return jsonError('Rol inválido. Usa "admin" o "user"', 400);
+    }
+
+    await dbConnect();
     const user = await User.findByIdAndUpdate(
       id,
       { role: body.role },
       { new: true, runValidators: true }
-    );
-    
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Usuario no encontrado' },
-        { status: 404 }
-      );
-    }
-    
+    ).select('name email image role createdAt');
+
+    if (!user) return jsonError('Usuario no encontrado', 404);
+
     return NextResponse.json({ success: true, data: user });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al actualizar usuario' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al actualizar usuario');
   }
 }

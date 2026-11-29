@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import { auth } from '@/auth';
+import { handleApiError, jsonError } from '@/lib/api-utils';
 import User from '@/models/User';
 import Feria from '@/models/Feria';
 import Producto from '@/models/Producto';
@@ -9,12 +10,8 @@ export async function GET() {
   try {
     const session = await auth();
     
-    if (!session?.user || session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'No autorizado' },
-        { status: 403 }
-      );
-    }
+    if (!session?.user) return jsonError('No autenticado', 401);
+    if (session.user.role !== 'admin') return jsonError('No autorizado', 403);
     
     await dbConnect();
     
@@ -32,8 +29,11 @@ export async function GET() {
       Feria.countDocuments({ estado: 'activa' }),
     ]);
     
-    const productos = await Producto.find({ vendido: true });
-    const totalGanancias = productos.reduce((sum, p) => sum + p.precio, 0);
+    const [ganancias] = await Producto.aggregate([
+      { $match: { vendido: true } },
+      { $group: { _id: null, total: { $sum: '$precio' } } },
+    ]);
+    const totalGanancias: number = ganancias?.total ?? 0;
     
     return NextResponse.json({
       success: true,
@@ -48,9 +48,6 @@ export async function GET() {
       },
     });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Error al obtener estadísticas' },
-      { status: 500 }
-    );
+    return handleApiError(error, 'Error al obtener estadísticas');
   }
 }

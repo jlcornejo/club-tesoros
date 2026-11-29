@@ -21,7 +21,7 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const userRole = (auth?.user as any)?.role;
+      const userRole = auth?.user?.role;
       
       const isOnDashboard = nextUrl.pathname.startsWith('/mis-ferias') || 
                            nextUrl.pathname.startsWith('/mis-productos');
@@ -30,8 +30,8 @@ export const authConfig = {
 
       // Rutas de admin requieren estar logueado y ser admin
       if (isOnAdmin) {
-        if (!isLoggedIn) return false;
-        if (userRole !== 'admin') return false;
+        if (!isLoggedIn) return false; // redirige a /login
+        if (userRole !== 'admin') return Response.redirect(new URL('/', nextUrl));
         return true;
       }
 
@@ -42,22 +42,18 @@ export const authConfig = {
 
       return true;
     },
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.role = (user as any).role || 'user';
+        token.id = user.id as string;
+        token.role = user.role || 'user';
       }
-
-      if (trigger === 'update' && session) {
-        token.role = session.role;
-      }
-
+      // El rol nunca se acepta desde el cliente (no se maneja trigger 'update').
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
+        session.user.id = token.id as string;
+        session.user.role = token.role as 'admin' | 'user';
       }
       return session;
     },
