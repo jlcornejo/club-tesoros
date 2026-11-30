@@ -19,6 +19,7 @@ const FeriaSchema = new Schema<IFeria>(
       type: String,
       required: [true, 'El nombre de la feria es requerido'],
       trim: true,
+      maxlength: [100, 'El nombre no puede superar 100 caracteres'],
     },
     fecha: {
       type: Date,

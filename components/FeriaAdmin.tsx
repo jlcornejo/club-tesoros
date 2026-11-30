@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Check, EyeOff, Loader2, Settings, Trash2 } from 'lucide-react';
+import { Check, EyeOff, Loader2, Pencil, Settings, Trash2 } from 'lucide-react';
 
 type EstadoFeria = 'planificada' | 'activa' | 'finalizada';
 
@@ -16,19 +16,48 @@ const ESTADOS: { value: EstadoFeria; label: string; activo: string }[] = [
 
 interface Props {
   feriaId: string;
+  nombre: string;
   estado: EstadoFeria;
   cantidadProductos: number;
   onEstado: (estado: EstadoFeria) => void;
+  onNombre: (nombre: string) => void;
 }
 
 /** Panel para el dueño o admin: cambiar el estado (guarda solo) y eliminar la feria. */
-export default function FeriaAdmin({ feriaId, estado, cantidadProductos, onEstado }: Props) {
+export default function FeriaAdmin({ feriaId, nombre, estado, cantidadProductos, onEstado, onNombre }: Props) {
   const router = useRouter();
   const [guardando, setGuardando] = useState(false);
   const [guardado, setGuardado] = useState(false);
   const [error, setError] = useState('');
   const [confirmando, setConfirmando] = useState(false);
   const [eliminando, setEliminando] = useState(false);
+  const [nombreEdit, setNombreEdit] = useState(nombre);
+  const nombreLimpio = nombreEdit.trim();
+  const nombreCambiado = nombreLimpio !== nombre && nombreLimpio.length > 0;
+
+  const guardarNombre = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nombreCambiado || guardando) return;
+    setGuardando(true);
+    setGuardado(false);
+    setError('');
+    try {
+      const res = await fetch(`/api/ferias/${feriaId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: nombreLimpio }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'No se pudo guardar');
+      onNombre(data.data.nombre);
+      setNombreEdit(data.data.nombre);
+      setGuardado(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar');
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   const cambiarEstado = async (nuevo: EstadoFeria) => {
     if (nuevo === estado || guardando) return;
@@ -73,6 +102,27 @@ export default function FeriaAdmin({ feriaId, estado, cantidadProductos, onEstad
         <Settings className="w-5 h-5" /> Administrar feria
       </h2>
 
+      <form onSubmit={guardarNombre} className="mb-4">
+        <label htmlFor="feria-nombre" className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-gray-600">
+          <Pencil className="w-4 h-4" /> Nombre de la feria
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="feria-nombre"
+            value={nombreEdit}
+            onChange={(e) => setNombreEdit(e.target.value)}
+            maxLength={100}
+            className="min-h-12 w-full rounded-xl border-2 border-gray-200 px-4 py-2 text-gray-800 focus:border-pink-400 focus:outline-none transition"
+          />
+          <button
+            type="submit"
+            disabled={!nombreCambiado || guardando}
+            className="min-h-12 shrink-0 rounded-xl bg-pink-500 px-5 font-semibold text-white transition hover:bg-pink-600 active:scale-95 disabled:opacity-40"
+          >
+            Guardar
+          </button>
+        </div>
+      </form>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Estado de la feria">
         {ESTADOS.map((e) => (
           <button

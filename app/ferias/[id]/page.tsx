@@ -171,9 +171,11 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
         {puedeAdministrar && (
           <FeriaAdmin
             feriaId={id}
+            nombre={feria.nombre}
             estado={feria.estado}
             cantidadProductos={productos.length}
             onEstado={(estado) => setFeria({ ...feria, estado })}
+            onNombre={(nombre) => setFeria({ ...feria, nombre })}
           />
         )}
         <motion.div
