@@ -18,6 +18,13 @@ export async function GET(_request: NextRequest, { params }: Params) {
     const feria = await Feria.findById(id);
     if (!feria) return jsonError('Feria no encontrada', 404);
 
+    // Una feria finalizada solo la ven su dueño y los admin
+    if (feria.estado === 'finalizada') {
+      const session = await auth();
+      const autorizado = session?.user && (feria.userId === session.user.id || session.user.role === 'admin');
+      if (!autorizado) return jsonError('Feria no encontrada', 404);
+    }
+
     return NextResponse.json({ success: true, data: feria });
   } catch (error) {
     return handleApiError(error, 'Error al obtener la feria');

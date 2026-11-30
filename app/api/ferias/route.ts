@@ -18,7 +18,12 @@ export async function GET(request: NextRequest) {
       return jsonError('No autenticado', 401);
     }
 
-    const query = misFerias ? { userId: session!.user.id } : {};
+    // Las ferias finalizadas se ocultan al público. Las ve su dueño (en "mis ferias") y un admin.
+    const query: Record<string, unknown> = misFerias
+      ? { userId: session!.user.id }
+      : session?.user?.role === 'admin'
+        ? {}
+        : { estado: { $ne: 'finalizada' } };
     const ferias = await Feria.find(query).sort({ fecha: -1 }).limit(500);
 
     return NextResponse.json({ success: true, data: ferias });

@@ -8,6 +8,7 @@ import ProductoCard from '@/components/ProductoCard';
 import { useSession } from 'next-auth/react';
 import ProductoForm from '@/components/ProductoForm';
 import ProductoEditCard from '@/components/ProductoEditCard';
+import FeriaAdmin from '@/components/FeriaAdmin';
 import { CalendarDays, Gift, Plus, Package, Pencil } from 'lucide-react';
 import { IconBadge } from '@/components/ui/icons';
 
@@ -17,6 +18,7 @@ interface Feria {
   fecha: string;
   descripcion: string;
   estado: 'planificada' | 'activa' | 'finalizada';
+  userId?: string;
 }
 
 interface Producto {
@@ -44,6 +46,8 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const actualizar = (p: Producto) =>
     setProductos((lista) => lista.map((x) => (x._id === p._id ? p : x)));
+  const puedeAdministrar =
+    !!session?.user && !!feria && (feria.userId === session.user.id || session.user.role === 'admin');
   const puedeEditar = (producto: Producto) =>
     !!session?.user && (producto.userId === session.user.id || session.user.role === 'admin');
 
@@ -156,6 +160,14 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
           </p>
         </motion.div>
 
+        {puedeAdministrar && (
+          <FeriaAdmin
+            feriaId={id}
+            estado={feria.estado}
+            cantidadProductos={productos.length}
+            onEstado={(estado) => setFeria({ ...feria, estado })}
+          />
+        )}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

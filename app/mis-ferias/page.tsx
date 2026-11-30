@@ -121,7 +121,7 @@ export default function MisFeriasPage() {
                         {feria.nombre}
                       </h3>
                       <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getEstadoColor(feria.estado)}`}>
-                        {feria.estado}
+                        {feria.estado === 'finalizada' ? 'finalizada · oculta' : feria.estado}
                       </span>
                     </div>
                     <p className="text-gray-600 mb-3 line-clamp-2">

@@ -30,9 +30,24 @@ export async function GET(request: NextRequest) {
     }
 
     const query: FilterQuery<IProducto> = {};
+    // Los productos de ferias finalizadas se ocultan (salvo para su dueño y los admin)
+    const esAdmin = session?.user?.role === 'admin';
+    const ocultas =
+      esAdmin || misProductos
+        ? []
+        : (
+            await Feria.find({
+              estado: 'finalizada',
+              ...(session?.user?.id ? { userId: { $ne: session.user.id } } : {}),
+            }).distinct('_id')
+          ).map(String);
+
     if (feriaId) {
       if (!isValidId(feriaId)) return jsonError('feriaId inválido', 400);
+      if (ocultas.includes(feriaId)) return NextResponse.json({ success: true, data: [] });
       query.feriaId = feriaId;
+    } else if (ocultas.length > 0) {
+      query.feriaId = { $nin: ocultas };
     }
     if (misProductos) {
       query.userId = session!.user.id;
