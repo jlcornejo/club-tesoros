@@ -9,6 +9,8 @@ import { useSession } from 'next-auth/react';
 import ProductoForm from '@/components/ProductoForm';
 import ProductoEditCard from '@/components/ProductoEditCard';
 import FeriaAdmin from '@/components/FeriaAdmin';
+import FeriaMetricas from '@/components/FeriaMetricas';
+import { estadoDe } from '@/lib/producto-estado';
 import { CalendarDays, Gift, Plus, Package, Pencil } from 'lucide-react';
 import { IconBadge } from '@/components/ui/icons';
 
@@ -160,6 +162,12 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
           </p>
         </motion.div>
 
+        {puedeAdministrar && (
+          <FeriaMetricas
+            feriaId={id}
+            version={productos.map((p) => `${p._id}:${estadoDe(p)}:${p.precio}`).join('|')}
+          />
+        )}
         {puedeAdministrar && (
           <FeriaAdmin
             feriaId={id}
