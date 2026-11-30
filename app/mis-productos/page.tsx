@@ -7,7 +7,7 @@ import ProductoModal from '@/components/ProductoModal';
 import { estadoDe } from '@/lib/producto-estado';
 import ProductoCard from '@/components/ProductoCard';
 import { useSession } from 'next-auth/react';
-import ProductoForm from '@/components/ProductoForm';
+import ProductoEditCard from '@/components/ProductoEditCard';
 import { Gift, Package, CheckCircle2, Coins, Pencil } from 'lucide-react';
 import { IconBadge, PageTitle } from '@/components/ui/icons';
 
@@ -33,11 +33,9 @@ export default function MisProductosPage() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
   const [seleccionado, setSeleccionado] = useState<Producto | null>(null);
-  const [editando, setEditando] = useState<Producto | null>(null);
-  const editar = (producto: Producto) => {
-    setEditando(producto);
-    setTimeout(() => document.getElementById('producto-form')?.scrollIntoView({ behavior: 'smooth' }), 0);
-  };
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const actualizar = (p: Producto) =>
+    setProductos((lista) => lista.map((x) => (x._id === p._id ? p : x)));
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -128,20 +126,6 @@ export default function MisProductosPage() {
           </motion.div>
         </div>
 
-        {editando && (
-          <div id="producto-form">
-            <ProductoForm
-              key={editando._id}
-              feriaId={editando.feriaId}
-              producto={editando}
-              onCancel={() => setEditando(null)}
-              onSaved={() => {
-                setEditando(null);
-                fetchMisProductos();
-              }}
-            />
-          </div>
-        )}
         {productos.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
@@ -162,8 +146,16 @@ export default function MisProductosPage() {
             </Link>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-            {productos.map((producto, index) => (
+          <div className={`grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 ${editandoId ? 'items-start' : ''}`}>
+            {productos.map((producto, index) =>
+              producto._id === editandoId ? (
+                <ProductoEditCard
+                  key={producto._id}
+                  producto={producto}
+                  onUpdated={actualizar}
+                  onClose={() => setEditandoId(null)}
+                />
+              ) : (
               <ProductoCard
                 key={producto._id}
                 producto={producto}
@@ -173,14 +165,15 @@ export default function MisProductosPage() {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    editar(producto);
+                    setEditandoId(producto._id);
                   }}
                   className="mt-3 w-full px-3 py-2 border-2 border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition"
                 >
                   <Pencil className="inline w-[1.1em] h-[1.1em] -mt-0.5 mr-1.5" />Editar
                 </button>
               </ProductoCard>
-            ))}
+              )
+            )}
           </div>
         )}
       </div>

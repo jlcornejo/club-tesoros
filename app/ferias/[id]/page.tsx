@@ -7,6 +7,7 @@ import ProductoModal from '@/components/ProductoModal';
 import ProductoCard from '@/components/ProductoCard';
 import { useSession } from 'next-auth/react';
 import ProductoForm from '@/components/ProductoForm';
+import ProductoEditCard from '@/components/ProductoEditCard';
 import { CalendarDays, Gift, Plus, Package, Pencil } from 'lucide-react';
 import { IconBadge } from '@/components/ui/icons';
 
@@ -40,14 +41,11 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
   const [seleccionado, setSeleccionado] = useState<Producto | null>(null);
   const { data: session, status } = useSession();
   const [mostrarForm, setMostrarForm] = useState(false);
-  const [editando, setEditando] = useState<Producto | null>(null);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const actualizar = (p: Producto) =>
+    setProductos((lista) => lista.map((x) => (x._id === p._id ? p : x)));
   const puedeEditar = (producto: Producto) =>
     !!session?.user && (producto.userId === session.user.id || session.user.role === 'admin');
-  const editar = (producto: Producto) => {
-    setMostrarForm(false);
-    setEditando(producto);
-    setTimeout(() => document.getElementById('producto-form')?.scrollIntoView({ behavior: 'smooth' }), 0);
-  };
 
 
   useEffect(() => {
@@ -170,7 +168,7 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
             {status === 'authenticated' && !mostrarForm && (
               <button
                 onClick={() => {
-                  setEditando(null);
+                  setEditandoId(null);
                   setMostrarForm(true);
                 }}
                 className="stumble-button"
@@ -184,19 +182,13 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
               </Link>
             )}
           </div>
-          {(mostrarForm || editando) && (
+          {mostrarForm && (
             <div id="producto-form">
               <ProductoForm
-                key={editando?._id ?? 'nuevo'}
                 feriaId={id}
-                producto={editando ?? undefined}
-                onCancel={() => {
-                  setMostrarForm(false);
-                  setEditando(null);
-                }}
+                onCancel={() => setMostrarForm(false)}
                 onSaved={() => {
                   setMostrarForm(false);
-                  setEditando(null);
                   fetchProductos();
                 }}
               />
@@ -214,8 +206,16 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-              {productos.map((producto, index) => (
+            <div className={`grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 ${editandoId ? 'items-start' : ''}`}>
+              {productos.map((producto, index) =>
+                producto._id === editandoId ? (
+                  <ProductoEditCard
+                    key={producto._id}
+                    producto={producto}
+                    onUpdated={actualizar}
+                    onClose={() => setEditandoId(null)}
+                  />
+                ) : (
                 <ProductoCard
                   key={producto._id}
                   producto={producto}
@@ -226,7 +226,8 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        editar(producto);
+                        setMostrarForm(false);
+                        setEditandoId(producto._id);
                       }}
                       className="mt-3 w-full px-3 py-2 border-2 border-pink-300 rounded-xl text-pink-600 font-semibold hover:bg-pink-50 transition"
                     >
@@ -234,7 +235,8 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
                     </button>
                   )}
                 </ProductoCard>
-              ))}
+                )
+              )}
             </div>
           )}
         </motion.div>
