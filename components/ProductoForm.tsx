@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import ImageUploader from '@/components/ImageUploader';
+import { ESTADOS, ESTADO_INFO, estadoDe, type EstadoProducto } from '@/lib/producto-estado';
 
 const CATEGORIAS = [
   { value: 'juguete', label: 'Juguete' },
@@ -21,7 +22,8 @@ export interface ProductoEditable {
   categoria: string;
   precio: number;
   imagen?: string;
-  vendido: boolean;
+  vendido?: boolean;
+  estado?: string;
 }
 
 interface Props {
@@ -40,7 +42,7 @@ export default function ProductoForm({ feriaId, producto, onSaved, onCancel }: P
     categoria: producto?.categoria ?? 'juguete',
     precio: producto ? String(producto.precio) : '',
     imagen: producto?.imagen ?? '',
-    vendido: producto?.vendido ?? false,
+    estado: (producto ? estadoDe(producto) : 'disponible') as EstadoProducto,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -116,17 +118,27 @@ export default function ProductoForm({ feriaId, producto, onSaved, onCancel }: P
         />
       </div>
       <ImageUploader value={form.imagen} onChange={(url) => setForm({ ...form, imagen: url })} />
-      {editando && (
-        <label className="flex items-center gap-2 text-gray-700 font-semibold">
-          <input
-            type="checkbox"
-            checked={form.vendido}
-            onChange={(e) => setForm({ ...form, vendido: e.target.checked })}
-            className="w-5 h-5"
-          />
-          Vendido
-        </label>
-      )}
+      <fieldset>
+        <legend className="mb-2 font-semibold text-gray-700">Estado</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {ESTADOS.map((e) => {
+            const activo = form.estado === e;
+            return (
+              <button
+                key={e}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => setForm({ ...form, estado: e })}
+                className={`min-h-12 rounded-xl border-2 px-2 py-2 text-sm sm:text-base font-semibold transition active:scale-95 ${
+                  activo ? ESTADO_INFO[e].activo : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                }`}
+              >
+                {ESTADO_INFO[e].label}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
       {error && <p className="text-red-600 text-sm">{error}</p>}
       <div className="flex gap-3">
         <button type="submit" disabled={saving} className="stumble-button">

@@ -17,7 +17,8 @@ interface Producto {
   precio: number;
   imagen?: string;
   vendedor: string;
-  vendido: boolean;
+  vendido?: boolean;
+  estado?: string;
 }
 
 export default function ProductosPage() {
@@ -44,7 +45,7 @@ export default function ProductosPage() {
   };
 
   return (
-    <div className="min-h-screen p-8">
+    <div className="min-h-screen p-4 sm:p-8">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -30 }}
@@ -74,7 +75,7 @@ export default function ProductosPage() {
             </p>
           </motion.div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {productos.map((producto, index) => (
               <ProductoCard
                 key={producto._id}

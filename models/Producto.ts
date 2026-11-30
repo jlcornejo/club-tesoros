@@ -10,7 +10,9 @@ export interface IProducto {
   vendedor: string;
   userId?: string;
   feriaId: string;
+  /** Se mantiene sincronizado con `estado === 'vendido'` (lo usan las estadísticas). */
   vendido: boolean;
+  estado?: 'disponible' | 'reservado' | 'vendido';
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -56,6 +58,11 @@ const ProductoSchema = new Schema<IProducto>(
     vendido: {
       type: Boolean,
       default: false,
+    },
+    // Sin default a propósito: los productos antiguos se interpretan por `vendido`.
+    estado: {
+      type: String,
+      enum: ['disponible', 'reservado', 'vendido'],
     },
   },
   {

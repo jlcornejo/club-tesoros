@@ -5,6 +5,7 @@ import Producto, { type IProducto } from '@/models/Producto';
 import Feria from '@/models/Feria';
 import { auth } from '@/auth';
 import { handleApiError, isValidId, jsonError, pick } from '@/lib/api-utils';
+import { esEstadoValido } from '@/lib/producto-estado';
 
 const CAMPOS_PERMITIDOS = [
   'nombre',
@@ -13,7 +14,7 @@ const CAMPOS_PERMITIDOS = [
   'precio',
   'imagen',
   'feriaId',
-  'vendido',
+  'estado',
 ] as const;
 
 export async function GET(request: NextRequest) {
@@ -62,8 +63,14 @@ export async function POST(request: NextRequest) {
       return jsonError('La feria indicada no existe', 400);
     }
 
+    if (body.estado !== undefined && !esEstadoValido(body.estado)) {
+      return jsonError('Estado inválido', 400);
+    }
+    const estado = body.estado ?? 'disponible';
     const producto = await Producto.create({
       ...body,
+      estado,
+      vendido: estado === 'vendido',
       userId: session.user.id,
       vendedor: session.user.name,
     });

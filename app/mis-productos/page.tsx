@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import ProductoModal from '@/components/ProductoModal';
+import { estadoDe } from '@/lib/producto-estado';
 import ProductoCard from '@/components/ProductoCard';
 import { useSession } from 'next-auth/react';
 import ProductoForm from '@/components/ProductoForm';
@@ -18,7 +19,8 @@ interface Producto {
   precio: number;
   imagen?: string;
   feriaId: string;
-  vendido: boolean;
+  vendido?: boolean;
+  estado?: string;
 }
 
 export default function MisProductosPage() {
@@ -65,13 +67,13 @@ export default function MisProductosPage() {
     );
   }
 
-  const productosVendidos = productos.filter(p => p.vendido).length;
+  const productosVendidos = productos.filter(p => estadoDe(p) === 'vendido').length;
   const totalGanancias = productos
-    .filter(p => p.vendido)
+    .filter(p => estadoDe(p) === 'vendido')
     .reduce((sum, p) => sum + p.precio, 0);
 
   return (
-    <div className="min-h-screen p-8">
+    <div className="min-h-screen p-4 sm:p-8">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -30 }}
@@ -85,7 +87,7 @@ export default function MisProductosPage() {
         </motion.div>
 
         {/* Estadísticas */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 min-[560px]:grid-cols-3 gap-4 sm:gap-6 mb-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -160,13 +162,12 @@ export default function MisProductosPage() {
             </Link>
           </motion.div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {productos.map((producto, index) => (
               <ProductoCard
                 key={producto._id}
                 producto={producto}
                 index={index}
-                mostrarDisponible
                 onOpen={() => setSeleccionado(producto)}
               >
                 <button

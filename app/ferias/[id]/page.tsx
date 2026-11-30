@@ -28,7 +28,8 @@ interface Producto {
   vendedor: string;
   userId?: string;
   feriaId: string;
-  vendido: boolean;
+  vendido?: boolean;
+  estado?: string;
 }
 
 export default function FeriaDetallePage({ params }: { params: Promise<{ id: string }> }) {
@@ -107,7 +108,7 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
 
   if (!feria) {
     return (
-      <div className="min-h-screen p-8">
+      <div className="min-h-screen p-4 sm:p-8">
         <div className="max-w-7xl mx-auto">
           <div className="stumble-card p-12 text-center">
             <h2 className="text-2xl font-bold text-gray-700">Feria no encontrada</h2>
@@ -121,7 +122,7 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
   }
 
   return (
-    <div className="min-h-screen p-8">
+    <div className="min-h-screen p-4 sm:p-8">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -30 }}
@@ -213,7 +214,7 @@ export default function FeriaDetallePage({ params }: { params: Promise<{ id: str
               </p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {productos.map((producto, index) => (
                 <ProductoCard
                   key={producto._id}

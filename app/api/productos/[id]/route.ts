@@ -4,6 +4,7 @@ import Producto from '@/models/Producto';
 import Feria from '@/models/Feria';
 import { auth } from '@/auth';
 import { handleApiError, isValidId, jsonError, pick } from '@/lib/api-utils';
+import { esEstadoValido } from '@/lib/producto-estado';
 
 const CAMPOS_PERMITIDOS = [
   'nombre',
@@ -12,7 +13,7 @@ const CAMPOS_PERMITIDOS = [
   'precio',
   'imagen',
   'feriaId',
-  'vendido',
+  'estado',
 ] as const;
 
 type Params = { params: Promise<{ id: string }> };
@@ -59,7 +60,12 @@ export async function PUT(request: NextRequest, { params }: Params) {
       }
     }
 
-    const productoActualizado = await Producto.findByIdAndUpdate(id, body, {
+    const cambios: Record<string, unknown> = { ...body };
+    if (body.estado !== undefined) {
+      if (!esEstadoValido(body.estado)) return jsonError('Estado inválido', 400);
+      cambios.vendido = body.estado === 'vendido';
+    }
+    const productoActualizado = await Producto.findByIdAndUpdate(id, cambios, {
       new: true,
       runValidators: true,
     });
